@@ -1,0 +1,76 @@
+close all; clear all; clc;
+
+% ==========================
+% VIDEO SETUP
+% ==========================
+v = VideoWriter(fullfile(getenv('USERPROFILE'),'Desktop','mechanism.mp4'),'MPEG-4');
+v.FrameRate = 30;                             % adjust speed (frames/sec)
+open(v);
+
+% ==========================
+% MECHANISM PARAMETERS
+% ==========================
+r2 = 15; n = 100; X3 = 7.5; X2 = 7.5; r4 = 15; X4 = 7.5;
+
+theta2 = linspace(0,-pi/2,n);
+Ax = r2*cos(theta2);
+Ay = r2*sin(theta2);
+Bx = X2*cos(theta2);
+By = X2*sin(theta2);
+
+Qx = zeros(1,n);         
+Cy = zeros(1,n);
+Dy = zeros(1,n);
+
+theta3 = (pi/2) - asin(Bx ./ X3);
+
+Qy = By - (X3*sin(theta3));
+Cx = Bx + (X3*cos(theta3));
+
+theta4 = asin(Ay/r4);
+
+Dx = Ax + (r4*cos(theta4));
+Ex = Ax + (X4*cos(theta3));
+Ey = Ay + (X4*sin(theta3));
+
+% ==========================
+% ANIMATION + VIDEO CAPTURE
+% ==========================
+for ii = 1:n
+    clf; hold on; axis equal;
+
+    % LINK A
+    plot(Ax, Ay, '--', 0, 0, 'ko');    
+    plot([0, Ax(ii)], [0, Ay(ii)], 'k', 'linewidth', 2)
+    plot(Ax(ii), Ay(ii), 'ko')
+
+    % LINK B
+    plot(Bx(ii), By(ii), 'ko')
+
+    % LINK C
+    plot(Cx(ii), Cy(ii), 'ko')   
+    plot(Qx(ii), Qy(ii), 'ko')
+    plot([Cx(ii), Qx(ii)], [Cy(ii), Qy(ii)], 'k', 'linewidth', 2)
+
+    % LINK D
+    plot(Dx(ii), Dy(ii), 'ko')
+    plot([Ax(ii), Dx(ii)], [Ay(ii), Dy(ii)], 'k', 'linewidth', 2)
+
+    % LINK E
+    plot(Ex(ii), Ey(ii), 'ko')
+    plot([Cx(ii), Ex(ii)], [Cy(ii), Ey(ii)], 'k', 'linewidth', 2)
+
+    axis([-10 30 -20 5]);
+    drawnow;
+
+    % ---- SAVE FRAME TO VIDEO ----
+    frame = getframe(gcf);
+    writeVideo(v, frame);
+end
+
+% ==========================
+% FINISH VIDEO
+% ==========================
+close(v);
+
+disp('Video saved as mechanism.mp4');
